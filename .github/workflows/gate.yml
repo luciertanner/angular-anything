@@ -1,0 +1,29 @@
+name: gate
+on:
+  push:
+    branches: [proof/gate-10, proof/gate-10-red]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.18.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npx playwright@1.65.1 install --with-deps chromium
+      - run: pnpm fixtures:build
+      - run: npm install --prefix "$RUNNER_TEMP/aa" angular-anything@0.3.1
+      - run: |
+          node fixtures/server.ts &
+          timeout 60 bash -c 'until curl -sf http://localhost:4104 >/dev/null; do sleep 1; done'
+          "$RUNNER_TEMP/aa/node_modules/.bin/angular-anything" gate fixture --source react --url 'http://localhost:4104/'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: gate-report
+          path: reports/react/
