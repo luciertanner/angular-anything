@@ -21,7 +21,7 @@ jobs:
       - run: |
           node fixtures/server.ts &
           timeout 60 bash -c 'until curl -sf http://localhost:4104 >/dev/null; do sleep 1; done'
-          "$RUNNER_TEMP/aa/node_modules/.bin/angular-anything" gate fixture --source react --url 'http://localhost:4104/'
+          "$RUNNER_TEMP/aa/node_modules/.bin/angular-anything" gate fixture --source react --url 'http://localhost:4104/?bug=aria'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
