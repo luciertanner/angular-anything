@@ -1,0 +1,2 @@
+      - run: pnpm fixtures:build
+      - run: pnpm fixtures:gate
